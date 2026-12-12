@@ -213,7 +213,7 @@ hr.sr{border:none;border-top:1px solid var(--rule);margin:28px 0}
       <div id="code-display">------</div>
       <div class="code-sub">Refreshes every 30 seconds.</div>
       <div class="bar-track"><div id="code-bar" style="width:100%"></div></div>
-      <!-- algorithm: hash(CTF2025 + Math.floor(ts/30000)), base36, 6 chars -->
+      <!-- algorithm v2: djb2-xor(RSTR26 + Math.floor(ts/30000)), base36, 6 chars -->
       <!-- the epoch variable below is the current window — not the only valid window -->
       <!--
         x-vault-nonce: 3a7f2c8d1e4b6f09a5d2c3e8f1b4a7d0
@@ -293,23 +293,24 @@ var WH="https://ctf-leaderboard.lucafchala.workers.dev";
   }
 })();
 
-/* ── code algorithm
+/* ── code algorithm (v2)
    same function for both rotating (live) and historical (target) windows
-   prefix: "CTF2025"
+   prefix: "RSTR26"
    epoch:  Math.floor(unix_ms / 30000)
+   mix:    h starts at 5381; for each char, h = (h*33) XOR char
    target date hint is buried below — not here */
-var _PFX="CTF2025";
+var _PFX="RSTR26";
 function _code(ep){
-  var raw=_PFX+ep,h=0;
-  for(var i=0;i<raw.length;i++){h=((h<<5)-h)+raw.charCodeAt(i);h|=0;}
+  var raw=_PFX+ep,h=5381;
+  for(var i=0;i<raw.length;i++){h=(((h<<5)+h)^raw.charCodeAt(i))|0;}
   return((h>>>0).toString(36).toUpperCase()+"000000").slice(0,6);
 }
 function _liveCode(){return _code(Math.floor(Date.now()/30000));}
 
 /* target epoch — the correct answer
-   derived from: new Date('2009-01-20').getTime()/30000
+   derived from: new Date('1989-11-09').getTime()/30000
    significance of that date is left as an exercise */
-var _tgt=41080320;
+var _tgt=20885760;
 /* junk epochs — wrong answers that look plausible */
 var _e1=40597370,_e2=43200000,_e3=38880000,_e4=40194600,_e5=39816000;
 

@@ -42,7 +42,7 @@ Part of the [lucafchala.com ecosystem](https://github.com/lucafchala/lucafchala.
 - **Storage:** a Workers **KV** namespace (binding `KV`), leaderboard under the key `entries`.
 - **`robots.txt`** disallows `/vault`, `/api/`, and `/session` (decoy paths).
 
-> **Where the answers live (for maintainers, not solvers):** the gate passphrase and clue logic are obfuscated inside `index.html`; the authoritative access code is a constant in `src/index.ts`. Change them there.
+> **Where the answers live (for maintainers, not solvers):** the gate passphrase and clue logic are obfuscated inside `index.html`; the authoritative access code is computed by the Worker with the same v2 formula the page uses (`PFX`/`TGT`/`codigoV2` in `src/index.ts` mirror `_PFX`/`_tgt`/`_code` in `index.html` — keep both copies identical). There is no hard-coded code anymore; the old constant was retired. An optional Worker secret `CTF_CODE` overrides the computed value.
 
 ---
 
@@ -74,7 +74,7 @@ Part of the [lucafchala.com ecosystem](https://github.com/lucafchala/lucafchala.
 | `KV` | KV binding | Stores the leaderboard (`entries` key) |
 | `CLOUDFLARE_API_TOKEN` | GitHub Actions secret | Used by the deploy workflow to publish the Worker |
 
-No other secrets are required; the access code is a constant in the Worker source, not an env var.
+No other secrets are required: the access code is computed from the same formula as the page (an optional `CTF_CODE` Worker secret overrides it).
 
 ## Install & deploy
 

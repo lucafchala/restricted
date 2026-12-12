@@ -1,4 +1,15 @@
-const VALID_CODE = 'GNC98C';
+// O código certo é o mesmo que o index.html calcula (_code(_tgt), cálculo v2):
+// o enigma é resolvível pela página, então não há o que esconder aqui além do
+// que ela já mostra. Mantenha as duas cópias iguais. Um segredo CTF_CODE no
+// Worker, se existir, tem prioridade (para trocar o código sem mexer na página).
+const PFX = 'RSTR26';
+const TGT = 20885760; // new Date('1989-11-09').getTime() / 30000
+function codigoV2(ep: number): string {
+  const raw = PFX + ep;
+  let h = 5381;
+  for (let i = 0; i < raw.length; i++) h = (((h << 5) + h) ^ raw.charCodeAt(i)) | 0;
+  return ((h >>> 0).toString(36).toUpperCase() + '000000').slice(0, 6);
+}
 
 const CORS: HeadersInit = {
   'Access-Control-Allow-Origin': '*',
@@ -8,12 +19,21 @@ const CORS: HeadersInit = {
 
 interface Env {
   KV: KVNamespace;
+  CTF_CODE?: string;
 }
 
 interface LeaderboardEntry {
   username: string;
   ts: string;
   social?: string;
+}
+
+/** Comparação em tempo constante (o tamanho, 6, não é segredo). */
+function iguais(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let d = 0;
+  for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return d === 0;
 }
 
 function json(data: unknown, status = 200): Response {
@@ -90,7 +110,8 @@ export default {
         if (!username || typeof username !== 'string') {
           return json({ ok: false, error: 'Username required.' });
         }
-        if (code !== VALID_CODE) {
+        const valido = ((env.CTF_CODE || '').trim() || codigoV2(TGT)).toUpperCase();
+        if (typeof code !== 'string' || !iguais(code.trim().toUpperCase(), valido)) {
           return json({ ok: false, error: 'Invalid code.' });
         }
 
