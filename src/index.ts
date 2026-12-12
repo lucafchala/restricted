@@ -39,6 +39,26 @@ async function checkRateLimit(
 }
 
 
+/**
+ * O "social" sai na página como texto ou como link. Link só https:, montado de
+ * novo pelo URL (sem aspas, espaço ou esquema estranho); o resto vira texto
+ * curto, sem caractere de controle.
+ */
+function limpaSocial(v: unknown): string | undefined {
+  if (typeof v !== 'string') return undefined;
+  const t = v.trim().slice(0, 64);
+  if (!t) return undefined;
+  if (/^https?:/i.test(t)) {
+    try {
+      const u = new URL(t);
+      if (u.protocol !== 'https:' || u.username || u.password) return undefined;
+      const href = u.href;
+      return href.length <= 96 ? href : undefined;
+    } catch { return undefined; }
+  }
+  return t.replace(/[\u0000-\u001f\u007f"<>]/g, '') || undefined;
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     if (request.method === 'OPTIONS') {
@@ -65,7 +85,7 @@ export default {
 
       try {
         const body = await request.json() as Partial<LeaderboardEntry & { code: string }>;
-        const { username, code, ts, social } = body;
+        const { username, code, social } = body;
 
         if (!username || typeof username !== 'string') {
           return json({ ok: false, error: 'Username required.' });
@@ -82,8 +102,11 @@ export default {
           return json({ ok: false, error: 'Username already taken.' });
         }
 
-        const entry: LeaderboardEntry = { username: trimmed, ts: ts || new Date().toISOString() };
-        if (social && typeof social === 'string') entry.social = social.trim().slice(0, 64) || undefined;
+        // A data é sempre a do servidor: a do cliente deixava qualquer um se
+        // pôr no topo com uma data antiga, ou gravar um texto qualquer no campo.
+        const entry: LeaderboardEntry = { username: trimmed, ts: new Date().toISOString() };
+        const soc = limpaSocial(social);
+        if (soc) entry.social = soc;
         entries.push(entry);
         await env.KV.put('entries', JSON.stringify(entries));
         return json({ ok: true });

@@ -373,7 +373,7 @@ document.getElementById("banner-toggle").addEventListener("click",function(){
 });
 
 function $id(i){return document.getElementById(i);}
-function _esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function _esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
 
 /* ── unified data load: one fetch for leaderboard on gate and vault */
 function _loadData(vaultOpen){
@@ -399,7 +399,7 @@ function _renderLB(el,data){
       if(row.social){
         var sv=_esc(row.social);
         soc=" <span style=\"font-size:11px;color:var(--faint)\">"+
-          (row.social.slice(0,4)==="http"
+          (/^https:\/\//i.test(row.social)
             ?"(<a href=\""+sv+"\" target=\"_blank\" rel=\"noopener\" style=\"color:var(--faint)\">"+_esc(row.social.replace(/^https?:\/\//,""))+"</a>)"
             :"("+sv+")");
         soc+="</span>";
@@ -527,7 +527,7 @@ function _doSubmit(uname){
   $id("submit-btn").disabled=true;$id("submit-btn").textContent="Submitting...";
   var social=($id("social").value||"").trim().slice(0,64)||undefined;
   fetch(WH,{method:"POST",headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({username:uname,code:_code(_tgt),ts:new Date().toISOString(),ua:navigator.userAgent.slice(0,80),social:social})})
+    body:JSON.stringify({username:uname,code:_code(_tgt),social:social})})
   .then(function(r){return r.json();})
   .then(function(j){
     if(j.ok){
