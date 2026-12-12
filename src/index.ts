@@ -1,6 +1,15 @@
-// O código certo NÃO fica no repositório (que é público): vem do segredo
-// CTF_CODE do Worker, que o deploy (deploy-worker.yml) envia a partir do
-// segredo de mesmo nome do GitHub. O antigo, que está no histórico, não vale mais.
+// O código certo é o mesmo que o index.html calcula (_code(_tgt), cálculo v2):
+// o enigma é resolvível pela página, então não há o que esconder aqui além do
+// que ela já mostra. Mantenha as duas cópias iguais. Um segredo CTF_CODE no
+// Worker, se existir, tem prioridade (para trocar o código sem mexer na página).
+const PFX = 'RSTR26';
+const TGT = 20885760; // new Date('1989-11-09').getTime() / 30000
+function codigoV2(ep: number): string {
+  const raw = PFX + ep;
+  let h = 5381;
+  for (let i = 0; i < raw.length; i++) h = (((h << 5) + h) ^ raw.charCodeAt(i)) | 0;
+  return ((h >>> 0).toString(36).toUpperCase() + '000000').slice(0, 6);
+}
 
 const CORS: HeadersInit = {
   'Access-Control-Allow-Origin': '*',
@@ -101,11 +110,7 @@ export default {
         if (!username || typeof username !== 'string') {
           return json({ ok: false, error: 'Username required.' });
         }
-        const valido = (env.CTF_CODE || '').trim().toUpperCase();
-        if (!valido) {
-          console.error('CTF_CODE não configurado: nenhum código é aceito');
-          return json({ ok: false, error: 'Leaderboard unavailable.' }, 503);
-        }
+        const valido = ((env.CTF_CODE || '').trim() || codigoV2(TGT)).toUpperCase();
         if (typeof code !== 'string' || !iguais(code.trim().toUpperCase(), valido)) {
           return json({ ok: false, error: 'Invalid code.' });
         }
