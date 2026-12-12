@@ -37,7 +37,7 @@ Part of the [lucafchala.com ecosystem](https://github.com/lucafchala/lucafchala.
 - **Front end:** static `index.html`, served at `restricted.lucafchala.com`. Implements the gate (a hardcoded attempt limit with a cooldown, tracked in `localStorage`) and the vault submission UI. Honeypot paths/links exist to flag automated probing.
 - **Back end:** a single Cloudflare Worker (`src/index.ts`):
   - `GET …?action=list` → returns the leaderboard as JSON.
-  - `POST` with `{ username, code }` → validates `code` against the canonical value and, if correct, appends the entry.
+  - `POST` with `{ username, code, social? }` → validates `code` against the canonical value and, if correct, appends the entry. The timestamp is always the server's clock (a client `ts` is ignored), and `social` becomes a link only if it is a plain `https://` URL (no user/password, at most 96 chars); anything else is kept as text with `"<>` and control characters stripped.
   - CORS is open (`*`) so the static page can call it cross‑origin.
 - **Storage:** a Workers **KV** namespace (binding `KV`), leaderboard under the key `entries`.
 - **`robots.txt`** disallows `/vault`, `/api/`, and `/session` (decoy paths).
@@ -105,6 +105,8 @@ POST https://ctf-leaderboard.lucafchala.workers.dev/
 ```
 
 Responses include permissive CORS headers so the puzzle page can call the Worker directly from the browser.
+
+The page treats every entry as untrusted: `_esc()` escapes `& < > " '`, and a `social` value is rendered as a link only when it starts with `https://`. The Worker sanitises too, so either side alone keeps the leaderboard safe.
 
 ---
 
