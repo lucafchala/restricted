@@ -50,7 +50,7 @@ html,body{min-height:100%;background:var(--bg);color:var(--ink);font-family:"Cou
 #banner-inner{max-width:680px;margin:0 auto}
 #banner-title-row{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--rule);padding-bottom:8px;margin-bottom:12px}
 #banner-title{font-family:"IM Fell English",serif;font-size:18px;color:var(--ink)}
-#banner-toggle{font-family:"Courier Prime",monospace;font-size:12px;color:var(--link);background:transparent;border:none;cursor:pointer;text-decoration:underline;padding:0}
+#banner-toggle{font-family:"Courier Prime",monospace;font-size:12px;color:var(--link);background:transparent;border:none;cursor:pointer;text-decoration:underline;padding:6px 0;min-height:28px}
 #banner-toggle:hover{color:var(--red)}
 #objective{font-size:13px;color:var(--ink);line-height:1.75;margin-bottom:14px}
 #objective strong{font-weight:700}
@@ -66,14 +66,14 @@ html,body{min-height:100%;background:var(--bg);color:var(--ink);font-family:"Cou
 
 /* ── GATE ── */
 #gate{display:none;text-align:center;padding:40px 0}
-.gate-title{font-family:"IM Fell English",serif;font-size:28px;color:var(--ink);margin-bottom:6px}
+.gate-title{font-family:"IM Fell English",serif;font-weight:400;line-height:1.6;font-size:28px;color:var(--ink);margin-bottom:6px}
 .gate-rule{border:none;border-top:1px solid var(--rule);margin:14px auto;width:200px}
 #att-label{font-size:12px;color:var(--faint);margin-bottom:18px;letter-spacing:.05em}
 #att-label.warn{color:var(--red)}
 .gate-form{display:inline-flex;flex-direction:column;align-items:center;gap:10px}
 #pw{background:var(--bg);border:1px solid var(--rule);color:var(--ink);font-family:"Courier Prime",monospace;font-size:15px;text-align:center;width:220px;padding:7px 10px;outline:none;box-shadow:inset 1px 1px 3px rgba(0,0,0,.08)}
 #pw:focus{border-color:var(--mid)}
-#pw-btn{background:var(--paper);border:1px solid var(--rule);color:var(--ink);font-family:"Courier Prime",monospace;font-size:13px;letter-spacing:.08em;padding:5px 24px;cursor:pointer;transition:background .15s}
+#pw-btn{background:var(--paper);border:1px solid var(--rule);color:var(--ink);font-family:"Courier Prime",monospace;font-size:13px;letter-spacing:.08em;padding:5px 24px;min-height:36px;cursor:pointer;transition:background .15s}
 #pw-btn:hover{background:var(--rule);border-color:var(--mid)}
 @keyframes sk{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
 .shake{animation:sk .28s ease}
@@ -126,7 +126,7 @@ html,body{min-height:100%;background:var(--bg);color:var(--ink);font-family:"Cou
 .field-group input{background:var(--bg);border:1px solid var(--rule);color:var(--ink);font-family:"Courier Prime",monospace;font-size:14px;padding:7px 10px;outline:none;width:100%;max-width:280px;box-shadow:inset 1px 1px 3px rgba(0,0,0,.06)}
 .field-group input:focus{border-color:var(--mid)}
 .field-group input::placeholder{color:var(--faint)}
-#submit-btn{background:var(--paper);border:1px solid var(--rule);color:var(--ink);font-family:"Courier Prime",monospace;font-size:13px;padding:5px 22px;cursor:pointer;transition:background .15s}
+#submit-btn{background:var(--paper);border:1px solid var(--rule);color:var(--ink);font-family:"Courier Prime",monospace;font-size:13px;padding:5px 22px;min-height:36px;cursor:pointer;transition:background .15s}
 #submit-btn:hover:not(:disabled){background:var(--rule)}
 #submit-btn:disabled{opacity:.45;cursor:default}
 #submit-msg{font-size:12px;color:var(--red);margin-top:8px;font-style:italic;min-height:16px}
@@ -136,7 +136,9 @@ html,body{min-height:100%;background:var(--bg);color:var(--ink);font-family:"Cou
 .lb-table{width:100%;border-collapse:collapse}
 .lb-table th{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);font-weight:400;text-align:left;padding:4px 8px 8px 0;border-bottom:1px solid var(--rule)}
 .lb-table td{font-size:13px;color:var(--ink);padding:8px 8px 8px 0;border-bottom:1px solid rgba(200,184,154,.2)}
-.lb-rank{color:var(--faint);width:32px}
+.lb-table td{overflow-wrap:anywhere}
+.lb-table td:last-child{white-space:nowrap;padding-right:0}
+.lb-table .lb-rank{color:var(--faint);width:32px}
 .lb-empty{font-size:13px;color:var(--faint);font-style:italic;padding:12px 0}
 hr.sr{border:none;border-top:1px solid var(--rule);margin:28px 0}
 </style>
@@ -152,7 +154,7 @@ hr.sr{border:none;border-top:1px solid var(--rule);margin:28px 0}
   <div id="banner-inner">
     <div id="banner-title-row">
       <span id="banner-title">The Challenge</span>
-      <button id="banner-toggle">[hide]</button>
+      <button id="banner-toggle" type="button" aria-expanded="true" aria-controls="banner-body">[hide]</button>
     </div>
     <div id="banner-body">
       <div id="objective">
@@ -172,15 +174,15 @@ hr.sr{border:none;border-top:1px solid var(--rule);margin:28px 0}
 </div>
 
 <!-- PAGE -->
-<div id="page">
+<main id="page">
 
   <!-- GATE -->
   <div id="gate" data-session-token="c2Vzc2lvbjoyMDI0OmludGVybmFsOnJlc3RyaWN0ZWQ=">
-    <div class="gate-title">Restricted Access</div>
+    <h1 class="gate-title">Restricted Access</h1>
     <hr class="gate-rule">
     <div id="att-label">3 attempts remaining</div>
     <div class="gate-form">
-      <input type="password" id="pw" placeholder="enter passphrase" autocomplete="off" spellcheck="false">
+      <input type="password" id="pw" placeholder="enter passphrase" aria-label="Passphrase" autocomplete="off" spellcheck="false">
       <button id="pw-btn">Enter</button>
     </div>
     <div class="page-note">
@@ -233,9 +235,9 @@ hr.sr{border:none;border-top:1px solid var(--rule);margin:28px 0}
       <div id="cmd-msg" style="font-size:12px;color:var(--red);font-style:italic;margin-top:6px;min-height:16px"></div>
       <div id="submit-wrap">
         <div class="field-group">
-          <input type="text" id="uname" placeholder="choose a username"
+          <input type="text" id="uname" placeholder="choose a username" aria-label="Username"
             maxlength="32" autocomplete="off" spellcheck="false">
-          <input type="text" id="social" placeholder="twitter, github, site — optional"
+          <input type="text" id="social" placeholder="github, site… (optional)" aria-label="Twitter, GitHub or site (optional)"
             maxlength="64" autocomplete="off" spellcheck="false">
         </div>
         <button id="submit-btn">Submit</button>
@@ -251,7 +253,7 @@ hr.sr{border:none;border-top:1px solid var(--rule);margin:28px 0}
     </div>
   </div>
 
-</div><!-- /page -->
+</main><!-- /page -->
 
 <script>
 /* build metadata — do not remove */
@@ -370,7 +372,7 @@ function _renderHints(){
 /* ── banner */
 document.getElementById("banner-toggle").addEventListener("click",function(){
   var b=document.getElementById("banner-body"),vis=b.style.display!=="none";
-  b.style.display=vis?"none":"block";this.textContent=vis?"[show]":"[hide]";
+  b.style.display=vis?"none":"block";this.textContent=vis?"[show]":"[hide]";this.setAttribute("aria-expanded",String(!vis));
 });
 
 function $id(i){return document.getElementById(i);}
@@ -388,6 +390,11 @@ function _loadData(vaultOpen){
     if(vaultOpen){var vl=$id("lb-list");if(vl)_renderLB(vl,data);}
   })
   .catch(function(){
+    /* sem isto a lista ficava em "Loading…" para sempre quando o Worker não responde */
+    ["gate-lb",vaultOpen?"lb-list":""].forEach(function(id){
+      var el=id&&$id(id);
+      if(el)el.innerHTML="<div class=\"lb-empty\">Couldn\u2019t load the solvers right now. Try again later.</div>";
+    });
   });
 }
 function _renderLB(el,data){
@@ -439,7 +446,9 @@ function _startCooldown(ms){
   function tick(){
     var left=end-Date.now();
     if(left<=0){$id("pw").disabled=false;$id("pw-btn").disabled=false;_updateAtt();$id("pw").focus();return;}
-    $id("att-label").textContent="Wait "+Math.ceil(left/1000)+"s…";
+    var n=_MAX-_attempts;
+    /* a espera sozinha não dizia que a senha estava errada nem quantas tentativas sobraram */
+    $id("att-label").textContent=(_attempts?"Wrong passphrase. "+n+" attempt"+(n===1?"":"s")+" left. ":"")+"Wait "+Math.ceil(left/1000)+"s…";
     setTimeout(tick,500);
   }
   tick();
