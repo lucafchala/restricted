@@ -40,6 +40,7 @@ Part of the [lucafchala.com ecosystem](https://github.com/lucafchala/lucafchala.
   - `POST` with `{ username, code, social? }` → validates `code` against the canonical value and, if correct, appends the entry. The timestamp is always the server's clock (a client `ts` is ignored), and `social` becomes a link only if it is a plain `https://` URL (no user/password, at most 96 chars); anything else is kept as text with `"<>` and control characters stripped.
   - CORS is open (`*`) so the static page can call it cross‑origin.
 - **Storage:** a Workers **KV** namespace (binding `KV`), leaderboard under the key `entries`.
+- **`_headers`** (Cloudflare Pages) sets the CSP and blocks framing. If the Worker's address changes, change it in `connect-src` too, or the leaderboard stops loading.
 - **`robots.txt`** allows everything: there is nothing to hide on the static site.
 
 > **Where the answers live (for maintainers, not solvers):** the gate passphrase and clue logic are obfuscated inside `index.html`; the authoritative access code is computed by the Worker with the same v2 formula the page uses (`PFX`/`TGT`/`codigoV2` in `src/index.ts` mirror `_PFX`/`_tgt`/`_code` in `index.html` — keep both copies identical). There is no hard-coded code anymore; the old constant was retired. An optional Worker secret `CTF_CODE` overrides the computed value.
@@ -147,7 +148,7 @@ O `index.html` carrega `https://fotos.lucafchala.com/destaque.js` (com `async`, 
 - A faixa vive num shadow root fechado, então o CSS desta página não a afeta e ela não afeta a página. É montada sem `innerHTML` e sem cookie.
 - O × esconde a faixa por 3 dias naquele aparelho (`localStorage`).
 - Se o fotos estiver fora do ar, nada aparece e a página segue normal.
-- O site não tem CSP; se ganhar uma, libere `https://fotos.lucafchala.com` em `script-src` e `connect-src`.
+- A CSP do site (`_headers`) libera `https://fotos.lucafchala.com` em `script-src` e `connect-src` por causa deste aviso.
 - **Não faz parte do desafio:** o script é público, vem de outro site e não guarda pista nenhuma. Quem resolve o CTF pode ignorá-lo.
 - Para tirar: apague a linha do script.
 - O quadro de todos os sites (quais usam este script e quais usam a versão posta pelo servidor) está no `docs/ALBUM.md` do fotos, "Aviso nos outros sites".
