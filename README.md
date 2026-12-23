@@ -34,13 +34,13 @@ Part of the [lucafchala.com ecosystem](https://github.com/lucafchala/lucafchala.
                                                     └─────────────────────────────────────┘
 ```
 
-- **Front end:** static `index.html`, served at `restricted.lucafchala.com`. Implements the gate (a hardcoded attempt limit with a cooldown, tracked in `localStorage`) and the vault submission UI. Honeypot paths/links exist to flag automated probing.
+- **Front end:** static `index.html`, served at `restricted.lucafchala.com`. Implements the gate (a hardcoded attempt limit with a cooldown, tracked in `localStorage`) and the vault submission UI. Two off-screen decoy links are only a red herring for the curious; nothing records who follows them.
 - **Back end:** a single Cloudflare Worker (`src/index.ts`):
   - `GET …?action=list` → returns the leaderboard as JSON.
   - `POST` with `{ username, code, social? }` → validates `code` against the canonical value and, if correct, appends the entry. The timestamp is always the server's clock (a client `ts` is ignored), and `social` becomes a link only if it is a plain `https://` URL (no user/password, at most 96 chars); anything else is kept as text with `"<>` and control characters stripped.
   - CORS is open (`*`) so the static page can call it cross‑origin.
 - **Storage:** a Workers **KV** namespace (binding `KV`), leaderboard under the key `entries`.
-- **`robots.txt`** disallows `/vault`, `/api/`, and `/session` (decoy paths).
+- **`robots.txt`** allows everything: there is nothing to hide on the static site.
 
 > **Where the answers live (for maintainers, not solvers):** the gate passphrase and clue logic are obfuscated inside `index.html`; the authoritative access code is computed by the Worker with the same v2 formula the page uses (`PFX`/`TGT`/`codigoV2` in `src/index.ts` mirror `_PFX`/`_tgt`/`_code` in `index.html` — keep both copies identical). There is no hard-coded code anymore; the old constant was retired. An optional Worker secret `CTF_CODE` overrides the computed value.
 
@@ -97,7 +97,7 @@ npx wrangler deploy
 
 ```
 GET  https://ctf-leaderboard.lucafchala.workers.dev/?action=list
-     → 200 { entries: [ { username, … } ] }
+     → 200 [ { username, … } ]
 
 POST https://ctf-leaderboard.lucafchala.workers.dev/
      body: { "username": "...", "code": "..." }
@@ -118,7 +118,7 @@ The page treats every entry as untrusted: `_esc()` escapes `& < > " '`, and a `s
 ├── src/
 │   └── index.ts                     # Cloudflare Worker: GET leaderboard, POST validated submission, KV "entries"
 ├── wrangler.jsonc                   # Worker config (name "ctf-leaderboard", KV binding, compat date)
-├── robots.txt                       # Disallows decoy paths (/vault, /api/, /session)
+├── robots.txt                       # Allows everything
 └── .github/workflows/
     └── deploy-worker.yml            # Deploy Worker on push to main / manual dispatch (wrangler-action v4)
 ```
