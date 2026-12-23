@@ -129,7 +129,7 @@ The page treats every entry as untrusted: `_esc()` escapes `& < > " '`, and a `s
 
 Intentionally **off‑brand** — this puzzle uses a vintage, printed‑document look rather than the [shared ecosystem design system](https://github.com/lucafchala/lucafchala.com#design-system):
 
-- **Fonts:** *IM Fell English* (serif) + *Courier Prime* (monospace), from Google Fonts.
+- **Fonts:** *IM Fell English* (serif) + *Courier Prime* (monospace), served from `fonts/` (OFL), so a visit makes no request to Google.
 - **Palette:** warm paper — `--bg #f5f0e1`, `--paper #ede8d5`, `--ink #1a1612`, `--rule #c8b89a`, with `--red #8b1a1a` / `--green #1a4a1a` / `--link #00008b` for state.
 
 The mismatch is deliberate: `restricted` is a standalone game, not a network page, so it doesn't inherit the amber‑on‑black identity.
