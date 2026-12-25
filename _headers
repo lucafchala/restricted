@@ -1,7 +1,8 @@
-# The page's script is inline, hence 'unsafe-inline'. From outside, only fotos' album notice
-# (destaque.js) loads, and the leaderboard Worker is the only other address it may call.
+# The page's script is inline and allowed by its hash: edit it and the hash here has to change
+# (node --test tests/*.test.mjs prints the new one), or the script doesn't run. From outside, only
+# fotos' album notice (destaque.js) loads, and the leaderboard Worker is the only other address it may call.
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://fotos.lucafchala.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://ctf-leaderboard.lucafchala.workers.dev; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-+oNdxUCATzvzHIAU3hYdw+9z0NhH9UQr6pLbPa8UgSI=' https://fotos.lucafchala.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://ctf-leaderboard.lucafchala.workers.dev; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
   X-Frame-Options: DENY
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
