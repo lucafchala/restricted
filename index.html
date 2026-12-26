@@ -142,6 +142,8 @@ html,body{min-height:100%;background:var(--bg);color:var(--ink);font-family:"Cou
 .lb-table .lb-rank{color:var(--faint);width:32px}
 .lb-empty{font-size:13px;color:var(--faint);font-style:italic;padding:12px 0}
 hr.sr{border:none;border-top:1px solid var(--rule);margin:28px 0}
+/* iPhone: campo com letra menor que 16 px dá zoom na página ao ser tocado. */
+@media (pointer:coarse){#pw,#cmd-input,.field-group input{font-size:16px}}
 </style>
 </head>
 <body>
